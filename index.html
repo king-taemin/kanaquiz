@@ -3,593 +3,360 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>かな道場 — 가나 도장</title>
+<title>かな道場</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Inter:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Inter:wght@300;400;600;700&display=swap');
 
-  :root {
-    --ink:      #1a1a2e;
-    --paper:    #f5f0e8;
-    --vermil:   #c0392b;
-    --gold:     #d4a017;
-    --muted:    #7a7060;
-    --faint:    #e8e2d6;
-    --white:    #ffffff;
-    --green:    #2e7d5e;
-    --blue:     #1a4b8c;
-    --shadow:   rgba(26,26,46,0.12);
-  }
+:root {
+  --ink:    #1a1a2e;
+  --paper:  #f5f0e8;
+  --red:    #c0392b;
+  --gold:   #d4a017;
+  --muted:  #7a7060;
+  --faint:  #e8e2d6;
+  --white:  #ffffff;
+  --green:  #2e7d5e;
+  --blue:   #1a4b8c;
+  --purple: #6a1b9a;
+  --shadow: rgba(26,26,46,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Inter','Noto Sans KR',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── HEADER ── */
+header{width:100%;background:var(--ink);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Noto Sans JP',serif;font-size:1.3rem;font-weight:700;color:var(--paper);letter-spacing:.04em}
+.logo span{color:var(--red)}
+.hbar{display:flex;align-items:center;gap:14px}
+.hstat{text-align:center;color:var(--paper);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.hstat strong{display:block;font-size:1rem;font-weight:700;opacity:1;color:var(--gold)}
+.xp-pill{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 12px;display:flex;align-items:center;gap:6px;color:var(--paper);font-size:.75rem;font-weight:600}
+.xp-pill .lvbadge{background:var(--gold);color:var(--ink);border-radius:99px;padding:1px 7px;font-size:.68rem;font-weight:700}
 
-  body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Inter', 'Noto Sans KR', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+/* ── MAIN ── */
+main{width:100%;max-width:560px;padding:16px 14px 48px;display:flex;flex-direction:column;gap:14px}
 
-  /* ─── Brush-stroke header ─── */
-  header {
-    width: 100%;
-    background: var(--ink);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .logo {
-    font-family: 'Noto Sans JP', serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--paper);
-    letter-spacing: 0.04em;
-  }
-  .logo span { color: var(--vermil); }
-  .header-stats {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-  }
-  .hstat {
-    text-align: center;
-    color: var(--paper);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
-  .hstat strong {
-    display: block;
-    font-size: 1.05rem;
-    font-weight: 600;
-    opacity: 1;
-    color: var(--gold);
-  }
+/* ── SCREEN BASE ── */
+.screen{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:12px 0}
+.screen.active{display:flex}
 
-  /* ─── Main layout ─── */
-  main {
-    width: 100%;
-    max-width: 560px;
-    padding: 20px 16px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+/* ── START SCREEN ── */
+.big-kana{font-family:'Noto Sans JP',serif;font-size:4.5rem;font-weight:300;line-height:1;color:var(--ink)}
+.screen-title{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.screen-sub{font-size:.82rem;color:var(--muted);line-height:1.6;max-width:320px}
 
-  /* ─── Timer bar ─── */
-  .timer-wrap {
-    position: relative;
-    height: 6px;
-    background: var(--faint);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .timer-bar {
-    height: 100%;
-    width: 100%;
-    background: var(--vermil);
-    transform-origin: left;
-    transition: width 0.1s linear, background 0.3s;
-    border-radius: 3px;
-  }
-  .timer-bar.warn { background: var(--gold); }
-  .timer-bar.ok   { background: var(--green); }
+/* ── MODE BUTTONS ── */
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mode-btn{padding:7px 15px;border-radius:99px;border:2px solid var(--faint);background:transparent;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s}
+.mode-btn.active{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 
-  /* ─── Question card ─── */
-  .card {
-    background: var(--white);
-    border-radius: 16px;
-    box-shadow: 0 4px 24px var(--shadow);
-    padding: 32px 28px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--vermil), var(--gold));
-  }
+/* ── SESSION PICKER ── */
+.picker-section{width:100%;text-align:left}
+.picker-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px}
+.chip-row{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:10px;border:2px solid var(--faint);background:var(--white);font-size:.8rem;font-weight:600;cursor:pointer;color:var(--ink);transition:all .15s}
+.chip.active{border-color:var(--blue);background:#e8eef8;color:var(--blue)}
 
-  .kana-type-badge {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: var(--faint);
-    padding: 3px 10px;
-    border-radius: 99px;
-    align-self: flex-start;
-  }
-  .kana-type-badge.kata { color: var(--blue); background: #e8eef8; }
-  .kana-type-badge.miss { color: var(--vermil); background: #fdecea; }
+/* ── START BTN ── */
+.start-btn{padding:14px 48px;background:var(--ink);color:var(--paper);border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px var(--shadow);transition:transform .1s}
+.start-btn:active{transform:scale(.97)}
 
-  .kana-char {
-    font-family: 'Noto Sans JP', serif;
-    font-size: 7rem;
-    font-weight: 300;
-    line-height: 1;
-    color: var(--ink);
-    user-select: none;
-    transition: transform 0.15s;
-  }
-  .kana-char.pop { animation: pop 0.25s ease; }
-  @keyframes pop {
-    0%   { transform: scale(0.7); opacity: 0; }
-    60%  { transform: scale(1.1); }
-    100% { transform: scale(1);   opacity: 1; }
-  }
+/* ── GAME UI ── */
+#game-ui{display:none;flex-direction:column;gap:12px}
+#game-ui.active{display:flex}
 
-  .combo-badge {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--gold);
-    letter-spacing: 0.06em;
-    min-height: 18px;
-  }
+/* ── PROGRESS ── */
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar-outer{flex:1;height:8px;background:var(--faint);border-radius:4px;overflow:hidden}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:4px;transition:width .3s ease}
+.progress-label{font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap}
 
-  /* ─── Input row ─── */
-  .input-row {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-  }
-  input[type=text] {
-    flex: 1;
-    border: 2px solid var(--faint);
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 1.1rem;
-    font-family: 'Inter', sans-serif;
-    color: var(--ink);
-    background: var(--paper);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  input[type=text]:focus {
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px rgba(26,26,46,0.1);
-    background: var(--white);
-  }
-  input[type=text].correct { border-color: var(--green); background: #f0faf5; }
-  input[type=text].wrong   { border-color: var(--vermil); background: #fdf0ef; animation: shake 0.3s ease; }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    25%      { transform: translateX(-6px); }
-    75%      { transform: translateX(6px); }
-  }
+/* ── TIMER BAR ── */
+.timer-wrap{height:5px;background:var(--faint);border-radius:3px;overflow:hidden}
+.timer-bar{height:100%;width:100%;background:var(--green);border-radius:3px;transition:width .1s linear,background .3s}
+.timer-bar.warn{background:var(--gold)}
+.timer-bar.danger{background:var(--red)}
 
-  .btn {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
-    letter-spacing: 0.03em;
-  }
-  .btn:active { transform: scale(0.96); }
-  .btn-primary {
-    background: var(--ink);
-    color: var(--paper);
-    box-shadow: 0 2px 8px var(--shadow);
-  }
-  .btn-primary:hover { background: #2d2d48; }
-  .btn-danger {
-    background: var(--vermil);
-    color: white;
-  }
+/* ── HEARTS ── */
+.hearts{display:flex;gap:4px;font-size:1.2rem;line-height:1}
+.heart{transition:transform .2s,opacity .2s}
+.heart.lost{opacity:.2;transform:scale(.8)}
 
-  /* ─── Feedback flash ─── */
-  .feedback {
-    font-size: 0.88rem;
-    font-weight: 600;
-    min-height: 22px;
-    color: var(--muted);
-    letter-spacing: 0.02em;
-  }
-  .feedback.ok  { color: var(--green); }
-  .feedback.err { color: var(--vermil); }
+/* ── CARD ── */
+.card{background:var(--white);border-radius:18px;box-shadow:0 4px 24px var(--shadow);padding:28px 24px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.kana-type-badge{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--faint);padding:3px 10px;border-radius:99px;align-self:flex-start}
+.kana-type-badge.kata{color:var(--blue);background:#e8eef8}
+.kana-char{font-family:'Noto Sans JP',serif;font-size:6.5rem;font-weight:300;line-height:1;color:var(--ink);user-select:none}
+.kana-char.pop{animation:pop .22s ease}
+@keyframes pop{0%{transform:scale(.65);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.combo-badge{font-size:.75rem;font-weight:700;color:var(--gold);min-height:18px;letter-spacing:.04em}
 
-  /* ─── Score strip ─── */
-  .score-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-  .scard {
-    background: var(--white);
-    border-radius: 12px;
-    padding: 12px 8px;
-    text-align: center;
-    box-shadow: 0 2px 10px var(--shadow);
-  }
-  .scard .val {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1;
-  }
-  .scard .lbl {
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-  .scard.accent .val { color: var(--vermil); }
-  .scard.gold   .val { color: var(--gold); }
-  .scard.green  .val { color: var(--green); }
+/* ── INPUT ── */
+.input-row{display:flex;gap:8px;width:100%}
+input[type=text]{flex:1;border:2px solid var(--faint);border-radius:10px;padding:11px 14px;font-size:1.05rem;font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--paper);outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(26,26,46,.1);background:var(--white)}
+input[type=text].correct{border-color:var(--green);background:#f0faf5}
+input[type=text].wrong{border-color:var(--red);background:#fdf0ef;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{padding:11px 18px;border:none;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .1s;letter-spacing:.02em}
+.btn:active{transform:scale(.95)}
+.btn-primary{background:var(--ink);color:var(--paper);box-shadow:0 2px 8px var(--shadow)}
+.btn-danger{background:var(--red);color:#fff}
+.feedback{font-size:.85rem;font-weight:700;min-height:20px;color:var(--muted)}
+.feedback.ok{color:var(--green)}
+.feedback.err{color:var(--red)}
 
-  /* ─── Tabs ─── */
-  .tabs {
-    display: flex;
-    background: var(--faint);
-    border-radius: 10px;
-    padding: 3px;
-    gap: 2px;
-  }
-  .tab {
-    flex: 1;
-    text-align: center;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    color: var(--muted);
-    transition: background 0.18s, color 0.18s;
-    border: none;
-    background: transparent;
-  }
-  .tab.active {
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: 0 1px 4px var(--shadow);
-  }
+/* ── SCORE STRIP ── */
+.score-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.scard{background:var(--white);border-radius:12px;padding:11px 6px;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+.scard .val{font-size:1.3rem;font-weight:700;color:var(--ink);line-height:1}
+.scard .lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:3px}
+.scard.green .val{color:var(--green)}
+.scard.red   .val{color:var(--red)}
+.scard.gold  .val{color:var(--gold)}
 
-  /* ─── Panel ─── */
-  .panel {
-    background: var(--white);
-    border-radius: 16px;
-    box-shadow: 0 4px 24px var(--shadow);
-    padding: 20px;
-    display: none;
-  }
-  .panel.visible { display: block; }
-  .panel-title {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
+/* ── TABS ── */
+.tabs{display:flex;background:var(--faint);border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;padding:7px;border-radius:7px;font-size:.75rem;font-weight:600;letter-spacing:.03em;cursor:pointer;color:var(--muted);border:none;background:transparent;transition:background .18s,color .18s}
+.tab.active{background:var(--white);color:var(--ink);box-shadow:0 1px 4px var(--shadow)}
 
-  /* ─── Wrong note list ─── */
-  .wrong-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 320px;
-    overflow-y: auto;
-  }
-  .wrong-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 12px;
-    background: var(--paper);
-    border-radius: 10px;
-    position: relative;
-  }
-  .wi-char {
-    font-family: 'Noto Sans JP', serif;
-    font-size: 2rem;
-    font-weight: 300;
-    color: var(--ink);
-    width: 36px;
-    text-align: center;
-  }
-  .wi-info { flex: 1; }
-  .wi-rom  { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
-  .wi-type { font-size: 0.68rem; color: var(--muted); }
-  .wi-count {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--vermil);
-    background: #fdecea;
-    padding: 2px 8px;
-    border-radius: 99px;
-  }
-  .miss-bar {
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 4px;
-    background: var(--vermil);
-    border-radius: 4px 0 0 4px;
-    opacity: 0.6;
-  }
+/* ── PANELS ── */
+.panel{background:var(--white);border-radius:16px;box-shadow:0 4px 24px var(--shadow);padding:18px;display:none}
+.panel.visible{display:block}
+.panel-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
 
-  /* ─── Calendar heatmap ─── */
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
-  .cal-day {
-    aspect-ratio: 1;
-    border-radius: 4px;
-    background: var(--faint);
-    position: relative;
-    cursor: default;
-  }
-  .cal-day.has-data { background: #c8e6c9; }
-  .cal-day.today    { outline: 2px solid var(--ink); }
-  .cal-day.has-data.great { background: #2e7d5e; }
-  .cal-day.has-data.good  { background: #66bb6a; }
-  .cal-lbl {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-    margin-bottom: 4px;
-  }
-  .cal-lbl span {
-    font-size: 0.58rem;
-    text-align: center;
-    color: var(--muted);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .cal-month {
-    font-size: 0.72rem;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 8px;
-  }
-  .today-stat {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 14px;
-    gap: 8px;
-  }
-  .tstat {
-    flex: 1;
-    text-align: center;
-    padding: 10px;
-    background: var(--paper);
-    border-radius: 10px;
-  }
-  .tstat .v { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
-  .tstat .l { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 2px; }
+/* ── WRONG LIST ── */
+.wrong-list{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto}
+.wrong-item{display:flex;align-items:center;gap:12px;padding:9px 11px;background:var(--paper);border-radius:9px;position:relative}
+.miss-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:4px 0 0 4px;opacity:.5}
+.wi-char{font-family:'Noto Sans JP',serif;font-size:1.9rem;font-weight:300;width:34px;text-align:center}
+.wi-info{flex:1}
+.wi-rom{font-size:.82rem;font-weight:700}
+.wi-type{font-size:.65rem;color:var(--muted)}
+.wi-count{font-size:.7rem;font-weight:700;color:var(--red);background:#fdecea;padding:2px 8px;border-radius:99px}
 
-  /* ─── Start / End screens ─── */
-  #start-screen, #end-screen {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 18px;
-    padding: 30px 0;
-  }
-  .big-kana {
-    font-family: 'Noto Sans JP', serif;
-    font-size: 5rem;
-    line-height: 1;
-    color: var(--ink);
-    font-weight: 300;
-  }
-  .screen-title {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-  }
-  .screen-sub {
-    font-size: 0.85rem;
-    color: var(--muted);
-    max-width: 320px;
-    line-height: 1.6;
-  }
-  .end-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    width: 100%;
-    max-width: 300px;
-  }
-  .end-stat {
-    background: var(--paper);
-    border-radius: 12px;
-    padding: 14px;
-    text-align: center;
-  }
-  .end-stat .v { font-size: 1.5rem; font-weight: 700; color: var(--ink); }
-  .end-stat .l { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-top: 3px; }
+/* ── CALENDAR ── */
+.cal-lbl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.cal-lbl span{font-size:.56rem;text-align:center;color:var(--muted);font-weight:700;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{aspect-ratio:1;border-radius:4px;background:var(--faint)}
+.cal-day.today{outline:2px solid var(--ink)}
+.cal-day.lvl1{background:#c8e6c9}
+.cal-day.lvl2{background:#66bb6a}
+.cal-day.lvl3{background:#2e7d5e}
+.cal-month{font-size:.7rem;color:var(--muted);text-align:center;margin-top:8px}
+.today-stat{display:flex;gap:8px;margin-top:12px}
+.tstat{flex:1;text-align:center;padding:9px;background:var(--paper);border-radius:9px}
+.tstat .v{font-size:1.2rem;font-weight:700}
+.tstat .l{font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:2px}
 
-  /* ─── Mode toggle ─── */
-  .mode-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .mode-btn {
-    padding: 8px 16px;
-    border-radius: 99px;
-    border: 2px solid var(--faint);
-    background: transparent;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--muted);
-    transition: all 0.15s;
-  }
-  .mode-btn.active {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-  }
+/* ── LEADERBOARD ── */
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--paper);border-radius:9px;margin-bottom:6px}
+.lb-rank{font-size:.85rem;font-weight:700;color:var(--muted);width:22px;text-align:center}
+.lb-rank.gold{color:#d4a017}
+.lb-rank.silver{color:#9e9e9e}
+.lb-rank.bronze{color:#a1622a}
+.lb-name{flex:1;font-size:.85rem;font-weight:600}
+.lb-score{font-size:.82rem;font-weight:700;color:var(--blue)}
+.lb-acc{font-size:.7rem;color:var(--muted)}
 
-  /* ─── Game hidden states ─── */
-  #game-ui { display: none; }
-  #end-screen { display: none; }
+/* ── END SCREEN ── */
+.end-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px}
+.end-stat{background:var(--paper);border-radius:12px;padding:13px;text-align:center}
+.end-stat .v{font-size:1.4rem;font-weight:700}
+.end-stat .l{font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px}
+.rank-badge{font-size:3rem;line-height:1;margin:4px 0}
+.grade-label{font-size:1rem;font-weight:700;margin-top:4px}
 
-  .streak-flash {
-    position: fixed;
-    top: 70px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--gold);
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 0.9rem;
-    padding: 8px 20px;
-    border-radius: 99px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s;
-    z-index: 99;
-    white-space: nowrap;
-  }
-  .streak-flash.show { opacity: 1; }
+/* ── XP TOAST ── */
+.xp-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-weight:700;font-size:.85rem;padding:8px 20px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .3s,bottom .4s;z-index:99;white-space:nowrap}
+.xp-toast.show{opacity:1;bottom:96px}
+
+/* ── STREAK FLASH ── */
+.streak-flash{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:700;font-size:.88rem;padding:7px 18px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:99;white-space:nowrap}
+.streak-flash.show{opacity:1}
+
+/* ── LEVEL UP OVERLAY ── */
+.levelup-overlay{position:fixed;inset:0;background:rgba(26,26,46,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+.levelup-overlay.show{opacity:1;pointer-events:all}
+.levelup-box{background:var(--white);border-radius:24px;padding:40px 48px;text-align:center;box-shadow:0 8px 48px rgba(0,0,0,.3)}
+.levelup-emoji{font-size:3.5rem;line-height:1;margin-bottom:10px}
+.levelup-title{font-size:1.4rem;font-weight:700;margin-bottom:6px}
+.levelup-sub{font-size:.85rem;color:var(--muted);margin-bottom:20px}
+.levelup-btn{padding:12px 36px;background:var(--ink);color:var(--paper);border:none;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">かな<span>道場</span></div>
-  <div class="header-stats">
-    <div class="hstat"><strong id="h-streak">0</strong>연속</div>
-    <div class="hstat"><strong id="h-total">0</strong>총문제</div>
+  <div class="hbar">
+    <div class="hstat"><strong id="h-streak">0</strong>콤보</div>
     <div class="hstat"><strong id="h-acc">—</strong>정답률</div>
+    <div class="xp-pill">
+      <span class="lvbadge" id="lv-badge">Lv.1</span>
+      <span id="xp-label">0 XP</span>
+    </div>
   </div>
 </header>
 
 <div class="streak-flash" id="streak-flash"></div>
+<div class="xp-toast" id="xp-toast"></div>
+
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-box">
+    <div class="levelup-emoji">🎌</div>
+    <div class="levelup-title" id="lu-title">레벨 업!</div>
+    <div class="levelup-sub" id="lu-sub"></div>
+    <button class="levelup-btn" onclick="closeLevelUp()">계속하기</button>
+  </div>
+</div>
 
 <main>
 
-  <!-- START SCREEN -->
-  <div id="start-screen">
-    <div class="big-kana">あ ア</div>
-    <div class="screen-title">かな 道場</div>
-    <div class="screen-sub">히라가나 + 가타카나를 5초 안에 <strong>한글</strong>로 입력하세요.<br>오답은 자동으로 복습 목록에 추가됩니다.</div>
-    <div class="mode-row">
-      <button class="mode-btn active" data-mode="both">ひ + カ 전체</button>
-      <button class="mode-btn" data-mode="hira">ひらがな만</button>
-      <button class="mode-btn" data-mode="kata">カタカナ만</button>
-      <button class="mode-btn" data-mode="miss">📝 오답 복습</button>
-    </div>
-    <button class="btn btn-primary" id="start-btn" onclick="startGame()" style="padding:14px 40px;font-size:1rem;">연습 시작</button>
-  </div>
+<!-- ═══ START SCREEN ═══ -->
+<div class="screen active" id="start-screen">
+  <div class="big-kana">あ ア</div>
+  <div class="screen-title">かな 道場</div>
+  <div class="screen-sub">가나를 한글로 읽어 맞혀보세요.<br>오답은 자동으로 복습 목록에 추가됩니다.</div>
 
-  <!-- GAME UI -->
-  <div id="game-ui">
-    <div class="timer-wrap"><div class="timer-bar ok" id="timer-bar"></div></div>
-
-    <div class="card">
-      <div class="kana-type-badge" id="kana-badge">히라가나</div>
-      <div class="kana-char" id="kana-display">あ</div>
-      <div class="combo-badge" id="combo-badge"></div>
-      <div class="input-row">
-        <input type="text" id="answer-input" placeholder="한글 입력… (예: 아, 카)" autocomplete="off" autocorrect="off" spellcheck="false">
-        <button class="btn btn-primary" onclick="checkAnswer()">확인</button>
-      </div>
-      <div class="feedback" id="feedback"></div>
-    </div>
-
-    <div class="score-strip">
-      <div class="scard green"><div class="val" id="s-correct">0</div><div class="lbl">정답</div></div>
-      <div class="scard accent"><div class="val" id="s-wrong">0</div><div class="lbl">오답</div></div>
-      <div class="scard gold"><div class="val" id="s-combo">0</div><div class="lbl">콤보</div></div>
-      <div class="scard"><div class="val" id="s-acc">—</div><div class="lbl">정답률</div></div>
-    </div>
-
-    <button class="btn btn-danger" onclick="endGame()" style="align-self:flex-end;font-size:0.78rem;padding:8px 16px;">세션 종료</button>
-  </div>
-
-  <!-- END SCREEN -->
-  <div id="end-screen">
-    <div class="screen-title" id="end-title">수고했어요!</div>
-    <div class="end-grid" id="end-grid"></div>
-    <div class="mode-row" style="margin-top:4px;">
-      <button class="mode-btn active" data-mode="both">ひ + カ 전체</button>
-      <button class="mode-btn" data-mode="hira">ひらがな만</button>
-      <button class="mode-btn" data-mode="kata">カタカナ만</button>
-      <button class="mode-btn" data-mode="miss">📝 오답 복습</button>
-    </div>
-    <button class="btn btn-primary" onclick="startGame()" style="padding:14px 40px;font-size:1rem;">다시 하기</button>
-    <button class="btn" onclick="showStart()" style="font-size:0.82rem;color:var(--muted);">처음으로</button>
-  </div>
-
-  <!-- TABS -->
-  <div class="tabs" id="bottom-tabs">
-    <button class="tab active" onclick="showPanel('wrong')">📝 오답노트</button>
-    <button class="tab" onclick="showPanel('calendar')">📅 학습 기록</button>
-  </div>
-
-  <!-- WRONG NOTE PANEL -->
-  <div class="panel visible" id="panel-wrong">
-    <div class="panel-title">자주 틀리는 글자</div>
-    <div class="wrong-list" id="wrong-list">
-      <div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px;">아직 오답이 없어요 🎉</div>
+  <!-- 문자 범위 -->
+  <div class="picker-section" style="width:100%;max-width:360px">
+    <div class="picker-label">문자 범위</div>
+    <div class="chip-row" id="mode-chips">
+      <div class="chip active" data-mode="both">ひ + カ 전체</div>
+      <div class="chip" data-mode="hira">ひらがな만</div>
+      <div class="chip" data-mode="kata">カタカナ만</div>
+      <div class="chip" data-mode="miss">📝 오답 복습</div>
     </div>
   </div>
 
-  <!-- CALENDAR PANEL -->
-  <div class="panel" id="panel-calendar">
-    <div class="panel-title">이번 달 학습 기록</div>
-    <div class="cal-lbl">
-      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-month" id="cal-month"></div>
-    <div class="today-stat">
-      <div class="tstat"><div class="v" id="td-total">0</div><div class="l">오늘 문제</div></div>
-      <div class="tstat"><div class="v" id="td-correct">0</div><div class="l">오늘 정답</div></div>
-      <div class="tstat"><div class="v" id="td-acc">—</div><div class="l">오늘 정답률</div></div>
+  <!-- 세션 방식 -->
+  <div class="picker-section" style="width:100%;max-width:360px">
+    <div class="picker-label">세션 방식</div>
+    <div class="chip-row" id="stype-chips">
+      <div class="chip active" data-stype="count">문제 수</div>
+      <div class="chip" data-stype="time">제한 시간</div>
+      <div class="chip" data-stype="endless">무한</div>
     </div>
   </div>
+
+  <!-- 세션 값 -->
+  <div class="picker-section" style="width:100%;max-width:360px" id="sval-wrap">
+    <div class="picker-label" id="sval-label">문제 수 선택</div>
+    <div class="chip-row" id="sval-chips">
+      <div class="chip" data-val="10">10문제</div>
+      <div class="chip active" data-val="20">20문제</div>
+      <div class="chip" data-val="30">30문제</div>
+      <div class="chip" data-val="50">50문제</div>
+    </div>
+  </div>
+
+  <!-- 난이도 (타이머 속도) -->
+  <div class="picker-section" style="width:100%;max-width:360px">
+    <div class="picker-label">제한 시간</div>
+    <div class="chip-row" id="diff-chips">
+      <div class="chip" data-diff="8">여유 (8초)</div>
+      <div class="chip active" data-diff="5">보통 (5초)</div>
+      <div class="chip" data-diff="3">빠름 (3초)</div>
+      <div class="chip" data-diff="0">타이머 없음</div>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">연습 시작 →</button>
+</div>
+
+<!-- ═══ GAME UI ═══ -->
+<div id="game-ui">
+  <!-- 진행 바 (문제수 모드) / 남은 시간 표시 (시간 모드) -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 / 20</div>
+  </div>
+
+  <!-- 하트 + 타이머 -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div class="hearts" id="hearts-wrap"></div>
+    <div class="timer-wrap" style="flex:1"><div class="timer-bar" id="timer-bar"></div></div>
+    <div style="font-size:.78rem;font-weight:700;color:var(--muted);min-width:28px;text-align:right" id="timer-label">5s</div>
+  </div>
+
+  <!-- 문제 카드 -->
+  <div class="card">
+    <div class="kana-type-badge" id="kana-badge">히라가나</div>
+    <div class="kana-char" id="kana-display">あ</div>
+    <div class="combo-badge" id="combo-badge"></div>
+    <div class="input-row">
+      <input type="text" id="answer-input" placeholder="한글로 입력… (예: 아, 카)" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="btn btn-primary" onclick="checkAnswer()">확인</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- 점수 -->
+  <div class="score-strip">
+    <div class="scard green"><div class="val" id="s-correct">0</div><div class="lbl">정답</div></div>
+    <div class="scard red">  <div class="val" id="s-wrong">0</div><div class="lbl">오답</div></div>
+    <div class="scard gold"> <div class="val" id="s-combo">0</div><div class="lbl">최대콤보</div></div>
+    <div class="scard">      <div class="val" id="s-acc">—</div><div class="lbl">정답률</div></div>
+  </div>
+
+  <button class="btn btn-danger" onclick="endGame()" style="align-self:flex-end;font-size:.75rem;padding:7px 14px">세션 종료</button>
+</div>
+
+<!-- ═══ END SCREEN ═══ -->
+<div class="screen" id="end-screen">
+  <div class="rank-badge" id="end-rank">🥈</div>
+  <div class="screen-title" id="end-title">잘했어요!</div>
+  <div class="grade-label" id="end-grade"></div>
+  <div class="end-grid" id="end-grid"></div>
+  <button class="start-btn" onclick="restartGame()" style="padding:13px 36px;font-size:.92rem">다시 하기</button>
+  <button class="btn" onclick="showStart()" style="font-size:.78rem;color:var(--muted);background:transparent">← 처음으로</button>
+</div>
+
+<!-- ═══ BOTTOM TABS ═══ -->
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('wrong')">📝 오답노트</button>
+  <button class="tab" onclick="showPanel('calendar')">📅 학습 기록</button>
+  <button class="tab" onclick="showPanel('rank')">🏆 랭킹</button>
+</div>
+
+<!-- ═══ WRONG PANEL ═══ -->
+<div class="panel visible" id="panel-wrong">
+  <div class="panel-title">자주 틀리는 글자</div>
+  <div class="wrong-list" id="wrong-list">
+    <div style="text-align:center;color:var(--muted);font-size:.8rem;padding:20px">아직 오답이 없어요 🎉</div>
+  </div>
+</div>
+
+<!-- ═══ CALENDAR PANEL ═══ -->
+<div class="panel" id="panel-calendar">
+  <div class="panel-title">이번 달 학습 기록</div>
+  <div class="cal-lbl"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="cal-month" id="cal-month"></div>
+  <div class="today-stat">
+    <div class="tstat"><div class="v" id="td-total">0</div><div class="l">오늘 문제</div></div>
+    <div class="tstat"><div class="v" id="td-correct">0</div><div class="l">오늘 정답</div></div>
+    <div class="tstat"><div class="v" id="td-acc">—</div><div class="l">오늘 정답률</div></div>
+  </div>
+</div>
+
+<!-- ═══ RANK PANEL ═══ -->
+<div class="panel" id="panel-rank">
+  <div class="panel-title">베스트 기록 (상위 10)</div>
+  <div id="rank-list"></div>
+</div>
 
 </main>
 
 <script>
-// ─── DATA ────────────────────────────────────────────────────────
-// r = 정답 한글(들), alts = 허용 이형태 목록
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
 const HIRAGANA = [
   {c:'あ',r:'아',alts:['아']},{c:'い',r:'이',alts:['이']},{c:'う',r:'우',alts:['우']},{c:'え',r:'에',alts:['에']},{c:'お',r:'오',alts:['오']},
   {c:'か',r:'카',alts:['카']},{c:'き',r:'키',alts:['키']},{c:'く',r:'쿠',alts:['쿠']},{c:'け',r:'케',alts:['케']},{c:'こ',r:'코',alts:['코']},
@@ -625,99 +392,204 @@ const KATAKANA = [
   {c:'パ',r:'파',alts:['파']},{c:'ピ',r:'피',alts:['피']},{c:'プ',r:'푸',alts:['푸']},{c:'ペ',r:'페',alts:['페']},{c:'ポ',r:'포',alts:['포']},
 ];
 
-// ─── STATE ───────────────────────────────────────────────────────
-let mode = 'both';
-let gameMode = 'both';
-let current = null;
-let correct = 0, wrong = 0, combo = 0, maxCombo = 0;
-let timerInterval = null;
-let timeLeft = 5;
+// ══════════════════════════════════════════════════════
+//  XP / LEVEL CONFIG
+// ══════════════════════════════════════════════════════
+const LEVELS = [
+  {lv:1,  name:'見習い',    ko:'견습',   xp:0},
+  {lv:2,  name:'初段',      ko:'초단',   xp:100},
+  {lv:3,  name:'二段',      ko:'이단',   xp:250},
+  {lv:4,  name:'三段',      ko:'삼단',   xp:500},
+  {lv:5,  name:'四段',      ko:'사단',   xp:900},
+  {lv:6,  name:'五段',      ko:'오단',   xp:1400},
+  {lv:7,  name:'師範代',    ko:'사범대', xp:2000},
+  {lv:8,  name:'師範',      ko:'사범',   xp:2800},
+  {lv:9,  name:'道場主',    ko:'도장주', xp:3800},
+  {lv:10, name:'師匠',      ko:'사범장', xp:5000},
+];
+function getLevelInfo(xp) {
+  let cur = LEVELS[0];
+  for (const l of LEVELS) { if (xp >= l.xp) cur = l; else break; }
+  const idx = LEVELS.indexOf(cur);
+  const next = LEVELS[idx+1];
+  return { cur, next, idx };
+}
+function calcXpGain(isCorrect, combo, timerLeft, timerMax) {
+  if (!isCorrect) return 0;
+  let base = 10;
+  if (combo >= 10) base = 20;
+  else if (combo >= 5) base = 15;
+  // speed bonus
+  if (timerMax > 0) {
+    const speedRatio = timerLeft / timerMax;
+    if (speedRatio > 0.6) base += 5;
+    else if (speedRatio > 0.3) base += 2;
+  }
+  return base;
+}
+
+// ══════════════════════════════════════════════════════
+//  PERSISTENCE
+// ══════════════════════════════════════════════════════
+function getStore()       { try { return JSON.parse(localStorage.getItem('kanaDojo2')||'{}'); } catch { return {}; } }
+function saveStore(d)     { try { localStorage.setItem('kanaDojo2', JSON.stringify(d)); } catch {} }
+function getMisses()      { return getStore().misses || {}; }
+function addMiss(c)       { const d=getStore(); d.misses=d.misses||{}; d.misses[c]=(d.misses[c]||0)+1; saveStore(d); }
+function clearMiss(c)     { const d=getStore(); if(!d.misses) return; delete d.misses[c]; saveStore(d); }
+function getTotalXp()     { return getStore().xp || 0; }
+function addXp(n)         { const d=getStore(); d.xp=(d.xp||0)+n; saveStore(d); return d.xp; }
+function getTodayKey()    { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function recordDay(t,c)   { const d=getStore(); d.days=d.days||{}; const k=getTodayKey(); const p=d.days[k]||{total:0,correct:0}; d.days[k]={total:p.total+t,correct:p.correct+c}; saveStore(d); }
+function getDays()        { return getStore().days || {}; }
+function getRankings()    { return getStore().rankings || []; }
+function saveRanking(entry) {
+  const d = getStore();
+  d.rankings = d.rankings || [];
+  d.rankings.push(entry);
+  d.rankings.sort((a,b) => b.score - a.score);
+  d.rankings = d.rankings.slice(0, 10);
+  saveStore(d);
+}
+function calcScore(correct, maxCombo, acc, timerMax) {
+  // base + speed tier bonus + combo bonus + accuracy bonus
+  const speedTier = timerMax === 3 ? 2 : timerMax === 5 ? 1.5 : 1;
+  return Math.round(correct * 100 * speedTier + maxCombo * 20 + acc * 500);
+}
+
+// ══════════════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════════════
+let mode      = 'both';   // char mode
+let stype     = 'count';  // count | time | endless
+let sval      = 20;       // question count OR seconds
+let timerMax  = 5;        // per-question seconds (0 = none)
+
+let gameMode, gameType, gameTarget;
+let correct, wrong, combo, maxCombo;
+let sessionTotal, sessionCorrect;
+let timerInterval, sessionTimerInterval;
+let timeLeft, sessionTimeLeft;
 let gameActive = false;
-let sessionTotal = 0;
-let sessionCorrect = 0;
+let current = null;
+let lives, maxLives = 3;
 
-// Persistent storage
-function getStore() {
-  try { return JSON.parse(localStorage.getItem('kanaDojo') || '{}'); } catch { return {}; }
-}
-function saveStore(d) {
-  try { localStorage.setItem('kanaDojo', JSON.stringify(d)); } catch {}
-}
-
-function getMisses() { return getStore().misses || {}; }
-function addMiss(char) {
-  const d = getStore(); d.misses = d.misses || {};
-  d.misses[char] = (d.misses[char] || 0) + 1;
-  saveStore(d);
-}
-function clearMiss(char) {
-  const d = getStore(); if (!d.misses) return;
-  delete d.misses[char]; saveStore(d);
-}
-
-function getTodayKey() {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
-}
-function recordDay(tot, cor) {
-  const d = getStore(); d.days = d.days || {};
-  const k = getTodayKey();
-  const prev = d.days[k] || {total:0,correct:0};
-  d.days[k] = {total: prev.total+tot, correct: prev.correct+cor};
-  saveStore(d);
-}
-function getDays() { return getStore().days || {}; }
-
-// ─── POOL BUILDER ────────────────────────────────────────────────
-function buildPool() {
-  let pool = [];
-  if (gameMode === 'both') pool = [...HIRAGANA, ...KATAKANA];
-  else if (gameMode === 'hira') pool = [...HIRAGANA];
-  else if (gameMode === 'kata') pool = [...KATAKANA];
-  else if (gameMode === 'miss') {
-    const misses = getMisses();
-    const allChars = [...HIRAGANA, ...KATAKANA];
-    pool = allChars.filter(x => misses[x.c]);
-    if (pool.length === 0) pool = [...HIRAGANA, ...KATAKANA]; // fallback
-  }
-  return pool;
-}
-
-function weightedPick(pool) {
-  const misses = getMisses();
-  // Weight: missed chars get picked more
-  const weights = pool.map(x => 1 + (misses[x.c] || 0) * 2);
-  const total = weights.reduce((a,b) => a+b, 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < pool.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return pool[i];
-  }
-  return pool[pool.length - 1];
-}
-
-// ─── MODE BUTTONS ────────────────────────────────────────────────
-document.querySelectorAll('[data-mode]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    // sync both sets of mode buttons
-    const m = btn.dataset.mode;
-    document.querySelectorAll(`[data-mode="${m}"]`).forEach(b => b.classList.add('active'));
-    mode = m;
+// ══════════════════════════════════════════════════════
+//  PICKER INTERACTIONS
+// ══════════════════════════════════════════════════════
+function bindChips(groupId, onChange) {
+  document.getElementById(groupId).querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById(groupId).querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      onChange(chip.dataset);
+    });
   });
-});
+}
 
-// ─── GAME FLOW ────────────────────────────────────────────────────
+bindChips('mode-chips',  d => { mode = d.mode; });
+bindChips('diff-chips',  d => { timerMax = +d.diff; });
+bindChips('stype-chips', d => {
+  stype = d.stype;
+  const wrap = document.getElementById('sval-wrap');
+  const label = document.getElementById('sval-label');
+  const chips = document.getElementById('sval-chips');
+  if (stype === 'endless') {
+    wrap.style.display = 'none';
+  } else {
+    wrap.style.display = '';
+    if (stype === 'count') {
+      label.textContent = '문제 수 선택';
+      chips.innerHTML = `
+        <div class="chip" data-val="10">10문제</div>
+        <div class="chip active" data-val="20">20문제</div>
+        <div class="chip" data-val="30">30문제</div>
+        <div class="chip" data-val="50">50문제</div>`;
+      sval = 20;
+    } else {
+      label.textContent = '제한 시간 선택';
+      chips.innerHTML = `
+        <div class="chip" data-val="60">1분</div>
+        <div class="chip active" data-val="120">2분</div>
+        <div class="chip" data-val="180">3분</div>
+        <div class="chip" data-val="300">5분</div>`;
+      sval = 120;
+    }
+    bindChips('sval-chips', d2 => { sval = +d2.val; });
+  }
+});
+bindChips('sval-chips', d => { sval = +d.val; });
+
+// ══════════════════════════════════════════════════════
+//  POOL & WEIGHT
+// ══════════════════════════════════════════════════════
+function buildPool() {
+  if (mode === 'hira') return [...HIRAGANA];
+  if (mode === 'kata') return [...KATAKANA];
+  if (mode === 'miss') {
+    const m = getMisses();
+    const all = [...HIRAGANA, ...KATAKANA];
+    const p = all.filter(x => m[x.c]);
+    return p.length ? p : all;
+  }
+  return [...HIRAGANA, ...KATAKANA];
+}
+function weightedPick(pool) {
+  const m = getMisses();
+  const w = pool.map(x => 1 + (m[x.c]||0)*2);
+  const total = w.reduce((a,b) => a+b, 0);
+  let r = Math.random()*total;
+  for (let i=0; i<pool.length; i++) { r -= w[i]; if (r<=0) return pool[i]; }
+  return pool[pool.length-1];
+}
+
+// ══════════════════════════════════════════════════════
+//  HEARTS
+// ══════════════════════════════════════════════════════
+function renderHearts() {
+  const w = document.getElementById('hearts-wrap');
+  if (stype === 'endless') { w.innerHTML=''; return; }
+  w.innerHTML = Array.from({length:maxLives}, (_,i) =>
+    `<span class="heart${i >= lives ? ' lost' : ''}">❤️</span>`
+  ).join('');
+}
+function loseHeart() {
+  lives--;
+  renderHearts();
+  if (lives <= 0) {
+    setTimeout(() => endGame(true), 600);
+    return true;
+  }
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════════════════════════
 function startGame() {
-  gameMode = mode;
-  correct = 0; wrong = 0; combo = 0; maxCombo = 0;
-  sessionTotal = 0; sessionCorrect = 0;
-  document.getElementById('start-screen').style.display = 'none';
-  document.getElementById('end-screen').style.display = 'none';
-  document.getElementById('game-ui').style.display = 'flex';
-  document.getElementById('game-ui').style.flexDirection = 'column';
-  document.getElementById('game-ui').style.gap = '16px';
+  gameMode = mode; gameType = stype; gameTarget = sval;
+  correct=0; wrong=0; combo=0; maxCombo=0;
+  sessionTotal=0; sessionCorrect=0;
+  lives = maxLives;
+
+  document.getElementById('start-screen').classList.remove('active');
+  document.getElementById('end-screen').classList.remove('active');
+  document.getElementById('game-ui').style.display='flex';
+  document.getElementById('game-ui').style.flexDirection='column';
+  document.getElementById('game-ui').style.gap='12px';
+
+  // session countdown (time mode)
+  clearInterval(sessionTimerInterval);
+  if (gameType === 'time') {
+    sessionTimeLeft = gameTarget;
+    updateSessionProgress();
+    sessionTimerInterval = setInterval(() => {
+      sessionTimeLeft--;
+      updateSessionProgress();
+      if (sessionTimeLeft <= 0) { clearInterval(sessionTimerInterval); endGame(false); }
+    }, 1000);
+  }
+
+  renderHearts();
   updateScoreStrip();
   updateHeader();
   gameActive = true;
@@ -725,238 +597,343 @@ function startGame() {
 }
 
 function showStart() {
-  document.getElementById('start-screen').style.display = 'flex';
-  document.getElementById('end-screen').style.display = 'none';
-  document.getElementById('game-ui').style.display = 'none';
+  document.getElementById('start-screen').classList.add('active');
+  document.getElementById('end-screen').classList.remove('active');
+  document.getElementById('game-ui').style.display='none';
 }
 
-function endGame() {
+function restartGame() {
+  document.getElementById('end-screen').classList.remove('active');
+  startGame();
+}
+
+function endGame(heartbreak=false) {
   gameActive = false;
   clearInterval(timerInterval);
-  if (sessionTotal > 0) {
-    recordDay(sessionTotal, sessionCorrect);
-  }
-  document.getElementById('game-ui').style.display = 'none';
-  document.getElementById('end-screen').style.display = 'flex';
+  clearInterval(sessionTimerInterval);
+  document.getElementById('game-ui').style.display='none';
+
+  if (sessionTotal > 0) recordDay(sessionTotal, sessionCorrect);
+
   const acc = sessionTotal ? Math.round(sessionCorrect/sessionTotal*100) : 0;
-  document.getElementById('end-title').textContent =
-    acc >= 80 ? '훌륭해요! 🎉' : acc >= 50 ? '잘했어요! 👍' : '계속 연습해요 💪';
+  const score = calcScore(sessionCorrect, maxCombo, acc/100, timerMax);
+  const modeLabel = {both:'전체',hira:'히라가나',kata:'가타카나',miss:'오답복습'}[gameMode];
+  saveRanking({ score, correct:sessionCorrect, total:sessionTotal, acc, maxCombo,
+                mode:modeLabel, stype:gameType, diff:timerMax,
+                date: new Date().toLocaleDateString('ko-KR') });
+
+  // grade
+  let rank='🥉', grade='연습 중', title = heartbreak ? '아깝다! 다시 해봐요 💪' : '수고했어요!';
+  if (acc>=95 && maxCombo>=10) { rank='🏆'; grade='S 랭크 — 완벽!'; }
+  else if (acc>=85) { rank='🥇'; grade='A 랭크 — 훌륭해요!'; }
+  else if (acc>=70) { rank='🥈'; grade='B 랭크 — 잘했어요!'; }
+  else if (acc>=50) { rank='🥉'; grade='C 랭크 — 계속 연습해요'; }
+  else              { rank='😅'; grade='D 랭크 — 다시 도전!'; }
+  if (heartbreak) { rank='💔'; }
+
+  document.getElementById('end-rank').textContent = rank;
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-grade').textContent = grade;
   document.getElementById('end-grid').innerHTML = `
     <div class="end-stat"><div class="v">${sessionTotal}</div><div class="l">총 문제</div></div>
     <div class="end-stat"><div class="v">${sessionCorrect}</div><div class="l">정답</div></div>
     <div class="end-stat"><div class="v">${acc}%</div><div class="l">정답률</div></div>
     <div class="end-stat"><div class="v">${maxCombo}</div><div class="l">최대 콤보</div></div>
+    <div class="end-stat"><div class="v">${score.toLocaleString()}</div><div class="l">점수</div></div>
+    <div class="end-stat"><div class="v">${timerMax||'∞'}s</div><div class="l">제한시간</div></div>
   `;
+
+  document.getElementById('end-screen').classList.add('active');
   updateWrongPanel();
   updateCalendar();
+  updateRankPanel();
 }
 
 function nextQuestion() {
   clearInterval(timerInterval);
+  if (!gameActive) return;
+
+  // count mode: check done
+  if (gameType === 'count' && sessionTotal >= gameTarget) { endGame(false); return; }
+
   const pool = buildPool();
   current = weightedPick(pool);
   const isHira = HIRAGANA.some(x => x.c === current.c);
   const badge = document.getElementById('kana-badge');
   badge.textContent = isHira ? '히라가나' : '가타카나';
-  badge.className = 'kana-type-badge ' + (isHira ? '' : 'kata');
+  badge.className = 'kana-type-badge' + (isHira ? '' : ' kata');
+
   const el = document.getElementById('kana-display');
   el.textContent = current.c;
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+
   document.getElementById('answer-input').value = '';
   document.getElementById('answer-input').className = '';
   document.getElementById('feedback').textContent = '';
   document.getElementById('feedback').className = 'feedback';
   document.getElementById('answer-input').focus();
-  startTimer();
+
+  updateSessionProgress();
+  if (timerMax > 0) startPerQuestionTimer();
+  else { document.getElementById('timer-bar').style.width='100%'; document.getElementById('timer-label').textContent='∞'; }
 }
 
-// ─── TIMER ────────────────────────────────────────────────────────
-function startTimer() {
-  timeLeft = 5;
-  updateBar(1);
+// ══════════════════════════════════════════════════════
+//  TIMERS
+// ══════════════════════════════════════════════════════
+function startPerQuestionTimer() {
+  timeLeft = timerMax;
+  updateTimerBar(1);
   timerInterval = setInterval(() => {
     timeLeft -= 0.1;
-    const frac = timeLeft / 5;
-    updateBar(frac);
-    if (timeLeft <= 0) {
-      clearInterval(timerInterval);
-      onTimeout();
-    }
+    updateTimerBar(timeLeft / timerMax);
+    if (timeLeft <= 0) { clearInterval(timerInterval); onTimeout(); }
   }, 100);
 }
-
-function updateBar(frac) {
+function updateTimerBar(frac) {
   const bar = document.getElementById('timer-bar');
-  bar.style.width = Math.max(0, frac * 100) + '%';
-  if (frac > 0.5) bar.className = 'timer-bar ok';
-  else if (frac > 0.25) bar.className = 'timer-bar warn';
-  else bar.className = 'timer-bar';
+  bar.style.width = Math.max(0, frac*100) + '%';
+  bar.className = frac>0.5 ? 'timer-bar' : frac>0.25 ? 'timer-bar warn' : 'timer-bar danger';
+  const secs = Math.max(0, Math.ceil(timeLeft));
+  document.getElementById('timer-label').textContent = timerMax > 0 ? secs+'s' : '∞';
 }
-
 function onTimeout() {
   if (!gameActive) return;
-  wrong++;
-  sessionTotal++;
-  combo = 0;
+  wrong++; sessionTotal++; combo=0;
   addMiss(current.c);
   showFeedback(`시간 초과! 정답: ${current.r}`, 'err');
-  updateScoreStrip();
-  updateHeader();
-  updateWrongPanel();
   document.getElementById('answer-input').classList.add('wrong');
-  setTimeout(() => { if (gameActive) nextQuestion(); }, 1200);
+  updateScoreStrip(); updateHeader(); updateWrongPanel();
+  const dead = loseHeart();
+  if (!dead) setTimeout(() => { if(gameActive) nextQuestion(); }, 1100);
 }
 
-// ─── ANSWER CHECK ────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  PROGRESS BAR
+// ══════════════════════════════════════════════════════
+function updateSessionProgress() {
+  const wrap = document.getElementById('progress-wrap');
+  const bar  = document.getElementById('progress-bar');
+  const lbl  = document.getElementById('progress-label');
+  if (gameType === 'count') {
+    wrap.style.display='flex';
+    const pct = Math.min(100, sessionTotal/gameTarget*100);
+    bar.style.width = pct + '%';
+    lbl.textContent = `${sessionTotal} / ${gameTarget}`;
+  } else if (gameType === 'time') {
+    wrap.style.display='flex';
+    const pct = Math.min(100, (1 - sessionTimeLeft/gameTarget)*100);
+    bar.style.width = pct + '%';
+    const m = Math.floor(sessionTimeLeft/60), s = sessionTimeLeft%60;
+    lbl.textContent = `${m}:${String(s).padStart(2,'0')} 남음`;
+  } else {
+    wrap.style.display='none';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  ANSWER CHECK
+// ══════════════════════════════════════════════════════
 function checkAnswer() {
   if (!gameActive || !current) return;
   clearInterval(timerInterval);
   const inp = document.getElementById('answer-input');
   const val = inp.value.trim();
-  if (!val) { startTimer(); return; }
+  if (!val) { if (timerMax>0) startPerQuestionTimer(); return; }
 
   sessionTotal++;
   const ok = current.alts.includes(val);
 
   if (ok) {
-    correct++;
-    sessionCorrect++;
-    combo++;
+    correct++; sessionCorrect++; combo++;
     maxCombo = Math.max(maxCombo, combo);
     clearMiss(current.c);
     inp.classList.add('correct');
     showFeedback(`정답! ${current.c} = ${current.r}`, 'ok');
-    showCombo();
-    if (combo > 0 && combo % 5 === 0) flashStreak(`🔥 ${combo} 콤보!`);
+    document.getElementById('combo-badge').textContent = combo>=2 ? `🔥 ${combo} 콤보` : '';
+    if (combo>0 && combo%5===0) flashStreak(`🔥 ${combo} 콤보!`);
+    // XP
+    const xpGain = calcXpGain(true, combo, timeLeft, timerMax);
+    const newXp = addXp(xpGain);
+    showXpToast(`+${xpGain} XP`);
+    checkLevelUp(newXp);
+    updateHeader();
   } else {
-    wrong++;
-    combo = 0;
+    wrong++; combo=0;
     addMiss(current.c);
     inp.classList.add('wrong');
     showFeedback(`오답. 정답: ${current.r}`, 'err');
+    document.getElementById('combo-badge').textContent = '';
     updateWrongPanel();
+    const dead = loseHeart();
+    if (dead) return;
   }
-  updateScoreStrip();
-  updateHeader();
-  document.getElementById('combo-badge').textContent = combo >= 2 ? `🔥 ${combo} 콤보` : '';
-  setTimeout(() => { if (gameActive) nextQuestion(); }, 900);
-}
-
-// 한글 독음 → 로마자 참고 표기 (오답노트 보조용)
-function romFromKo(h) {
-  const m = {아:'a',이:'i',우:'u',에:'e',오:'o',카:'ka',키:'ki',쿠:'ku',케:'ke',코:'ko',사:'sa',시:'shi',스:'su',세:'se',소:'so',타:'ta',치:'chi',츠:'tsu',테:'te',토:'to',나:'na',니:'ni',누:'nu',네:'ne',노:'no',하:'ha',히:'hi',후:'fu',헤:'he',호:'ho',마:'ma',미:'mi',무:'mu',메:'me',모:'mo',야:'ya',유:'yu',요:'yo',라:'ra',리:'ri',루:'ru',레:'re',로:'ro',와:'wa',응:'n',가:'ga',기:'gi',구:'gu',게:'ge',고:'go',자:'za',지:'ji',즈:'zu',제:'ze',조:'zo',다:'da',바:'ba',비:'bi',부:'bu',베:'be',보:'bo',파:'pa',피:'pi',푸:'pu',페:'pe',포:'po'};
-  return m[h] || '';
+  updateScoreStrip(); updateHeader();
+  setTimeout(() => { if(gameActive) nextQuestion(); }, 800);
 }
 
 document.getElementById('answer-input').addEventListener('keydown', e => {
-  // composing 중(IME 조합 중)에는 Enter 무시 — 한글 입력 오발동 방지
-  if (e.key === 'Enter' && !e.isComposing) checkAnswer();
+  if (e.key==='Enter' && !e.isComposing) checkAnswer();
 });
 
-// ─── UI HELPERS ────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  XP & LEVEL UI
+// ══════════════════════════════════════════════════════
+function updateHeader() {
+  const xp = getTotalXp();
+  const { cur, next } = getLevelInfo(xp);
+  document.getElementById('lv-badge').textContent = `Lv.${cur.lv}`;
+  const xpInLevel = xp - cur.xp;
+  const xpNeeded  = next ? next.xp - cur.xp : 1;
+  document.getElementById('xp-label').textContent = next
+    ? `${xpInLevel}/${xpNeeded} XP`
+    : `${xp} XP MAX`;
+  const total = correct+wrong;
+  document.getElementById('h-streak').textContent = combo;
+  document.getElementById('h-acc').textContent = total ? Math.round(correct/total*100)+'%' : '—';
+}
+function checkLevelUp(newXp) {
+  const { cur } = getLevelInfo(newXp);
+  const prevXp = newXp - (calcXpGain(true, combo, timeLeft, timerMax)); // rough prev
+  const { cur: prevLv } = getLevelInfo(prevXp);
+  if (cur.lv > prevLv.lv) {
+    document.getElementById('lu-title').textContent = `레벨 업! Lv.${cur.lv}`;
+    document.getElementById('lu-sub').textContent = `${cur.name} (${cur.ko}) 칭호를 획득했어요!`;
+    const ov = document.getElementById('levelup-overlay');
+    ov.classList.add('show');
+    clearInterval(timerInterval);
+    clearInterval(sessionTimerInterval);
+  }
+}
+function closeLevelUp() {
+  document.getElementById('levelup-overlay').classList.remove('show');
+  if (gameActive) {
+    if (gameType === 'time' && sessionTimeLeft > 0) {
+      sessionTimerInterval = setInterval(() => {
+        sessionTimeLeft--;
+        updateSessionProgress();
+        if (sessionTimeLeft <= 0) { clearInterval(sessionTimerInterval); endGame(false); }
+      }, 1000);
+    }
+    nextQuestion();
+  }
+}
+function showXpToast(msg) {
+  const t = document.getElementById('xp-toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1200);
+}
+
+// ══════════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════════
 function showFeedback(msg, cls) {
   const el = document.getElementById('feedback');
-  el.textContent = msg; el.className = 'feedback ' + cls;
-}
-function showCombo() {
-  const b = document.getElementById('combo-badge');
-  b.textContent = combo >= 2 ? `🔥 ${combo} 콤보` : '';
+  el.textContent=msg; el.className='feedback '+cls;
 }
 function flashStreak(msg) {
   const el = document.getElementById('streak-flash');
-  el.textContent = msg; el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 1800);
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
 }
 function updateScoreStrip() {
   document.getElementById('s-correct').textContent = correct;
   document.getElementById('s-wrong').textContent = wrong;
   document.getElementById('s-combo').textContent = maxCombo;
-  const total = correct + wrong;
-  document.getElementById('s-acc').textContent = total ? Math.round(correct/total*100)+'%' : '—';
+  const t=correct+wrong;
+  document.getElementById('s-acc').textContent = t ? Math.round(correct/t*100)+'%' : '—';
 }
-function updateHeader() {
-  const total = correct + wrong;
-  document.getElementById('h-streak').textContent = combo;
-  document.getElementById('h-total').textContent = total;
-  document.getElementById('h-acc').textContent = total ? Math.round(correct/total*100)+'%' : '—';
+function romFromKo(h) {
+  const m={아:'a',이:'i',우:'u',에:'e',오:'o',카:'ka',키:'ki',쿠:'ku',케:'ke',코:'ko',사:'sa',시:'shi',스:'su',세:'se',소:'so',타:'ta',치:'chi',츠:'tsu',테:'te',토:'to',나:'na',니:'ni',누:'nu',네:'ne',노:'no',하:'ha',히:'hi',후:'fu',헤:'he',호:'ho',마:'ma',미:'mi',무:'mu',메:'me',모:'mo',야:'ya',유:'yu',요:'yo',라:'ra',리:'ri',루:'ru',레:'re',로:'ro',와:'wa',응:'n',가:'ga',기:'gi',구:'gu',게:'ge',고:'go',자:'za',지:'ji',즈:'zu',제:'ze',조:'zo',다:'da',바:'ba',비:'bi',부:'bu',베:'be',보:'bo',파:'pa',피:'pi',푸:'pu',페:'pe',포:'po'};
+  return m[h]||'';
 }
 
-// ─── WRONG PANEL ────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  WRONG PANEL
+// ══════════════════════════════════════════════════════
 function updateWrongPanel() {
   const misses = getMisses();
-  const entries = Object.entries(misses).sort((a,b) => b[1]-a[1]);
-  const container = document.getElementById('wrong-list');
-  if (entries.length === 0) {
-    container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px;">아직 오답이 없어요 🎉</div>';
-    return;
-  }
-  const allChars = [...HIRAGANA, ...KATAKANA];
-  container.innerHTML = entries.map(([ch, cnt]) => {
-    const info = allChars.find(x => x.c === ch);
-    const isH = HIRAGANA.some(x => x.c === ch);
+  const entries = Object.entries(misses).sort((a,b)=>b[1]-a[1]);
+  const con = document.getElementById('wrong-list');
+  if (!entries.length) { con.innerHTML='<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:20px">아직 오답이 없어요 🎉</div>'; return; }
+  const all = [...HIRAGANA,...KATAKANA];
+  con.innerHTML = entries.map(([ch,cnt])=>{
+    const info=all.find(x=>x.c===ch);
+    const isH=HIRAGANA.some(x=>x.c===ch);
     return `<div class="wrong-item">
       <div class="miss-bar"></div>
       <div class="wi-char">${ch}</div>
       <div class="wi-info">
-        <div class="wi-rom">${info ? info.r : '?'} <span style="font-size:0.7rem;color:var(--muted);font-weight:400;">(${info ? romFromKo(info.r) : ''})</span></div>
-        <div class="wi-type">${isH ? '히라가나' : '가타카나'}</div>
+        <div class="wi-rom">${info?info.r:'?'} <span style="font-size:.68rem;color:var(--muted);font-weight:400">(${info?romFromKo(info.r):''})</span></div>
+        <div class="wi-type">${isH?'히라가나':'가타카나'}</div>
       </div>
       <div class="wi-count">×${cnt}</div>
     </div>`;
   }).join('');
 }
 
-// ─── CALENDAR ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  CALENDAR
+// ══════════════════════════════════════════════════════
 function updateCalendar() {
-  const days = getDays();
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const todayKey = getTodayKey();
-  const first = new Date(year, month, 1);
-  const last  = new Date(year, month+1, 0);
-  const grid  = document.getElementById('cal-grid');
-
-  let html = '';
-  // leading blanks
-  for (let i = 0; i < first.getDay(); i++) html += '<div class="cal-day"></div>';
-  for (let d = 1; d <= last.getDate(); d++) {
-    const k = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isToday = k === todayKey;
-    const data = days[k];
-    let cls = 'cal-day';
-    if (isToday) cls += ' today';
-    if (data) {
-      const acc = data.correct / data.total;
-      cls += acc >= 0.8 ? ' has-data great' : acc >= 0.5 ? ' has-data good' : ' has-data';
-    }
-    html += `<div class="${cls}" title="${data ? data.total+'문제 '+data.correct+'정답' : ''}"></div>`;
+  const days=getDays(), now=new Date();
+  const year=now.getFullYear(), month=now.getMonth();
+  const todayKey=getTodayKey();
+  const first=new Date(year,month,1), last=new Date(year,month+1,0);
+  let html='';
+  for (let i=0;i<first.getDay();i++) html+='<div class="cal-day"></div>';
+  for (let d=1;d<=last.getDate();d++) {
+    const k=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const data=days[k];
+    let cls='cal-day'+(k===todayKey?' today':'');
+    if (data) { const acc=data.correct/data.total; cls+= acc>=0.85?' lvl3':acc>=0.6?' lvl2':' lvl1'; }
+    html+=`<div class="${cls}" title="${data?data.total+'문제 '+data.correct+'정답':''}"></div>`;
   }
-  grid.innerHTML = html;
-
-  const mNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-  document.getElementById('cal-month').textContent = `${year}년 ${mNames[month]}`;
-
-  // today stats
-  const td = days[todayKey];
-  document.getElementById('td-total').textContent = td ? td.total : 0;
-  document.getElementById('td-correct').textContent = td ? td.correct : 0;
-  document.getElementById('td-acc').textContent = td ? Math.round(td.correct/td.total*100)+'%' : '—';
+  document.getElementById('cal-grid').innerHTML=html;
+  const mn=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('cal-month').textContent=`${year}년 ${mn[month]}`;
+  const td=days[todayKey];
+  document.getElementById('td-total').textContent=td?td.total:0;
+  document.getElementById('td-correct').textContent=td?td.correct:0;
+  document.getElementById('td-acc').textContent=td?Math.round(td.correct/td.total*100)+'%':'—';
 }
 
-// ─── TABS ─────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  RANK PANEL
+// ══════════════════════════════════════════════════════
+function updateRankPanel() {
+  const rankings = getRankings();
+  const con = document.getElementById('rank-list');
+  if (!rankings.length) { con.innerHTML='<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:20px">아직 기록이 없어요</div>'; return; }
+  const medals=['gold','silver','bronze'];
+  con.innerHTML = rankings.map((r,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${medals[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="lb-name">${r.mode} · ${r.stype==='count'?r.total+'문':r.stype==='time'?'타임':'무한'} · ${r.diff||'∞'}s</div>
+      <div style="text-align:right">
+        <div class="lb-score">${r.score.toLocaleString()}점</div>
+        <div class="lb-acc">${r.acc}% · ${r.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
 function showPanel(which) {
-  document.querySelectorAll('.tab').forEach((t,i) => {
-    t.classList.toggle('active', (i===0 && which==='wrong') || (i===1 && which==='calendar'));
-  });
-  document.getElementById('panel-wrong').classList.toggle('visible', which==='wrong');
-  document.getElementById('panel-calendar').classList.toggle('visible', which==='calendar');
-  if (which === 'calendar') updateCalendar();
+  const tabs = document.querySelectorAll('.tab');
+  const panels = ['panel-wrong','panel-calendar','panel-rank'];
+  const order  = ['wrong','calendar','rank'];
+  tabs.forEach((t,i)=>t.classList.toggle('active', order[i]===which));
+  panels.forEach((p,i)=>document.getElementById(p).classList.toggle('visible', order[i]===which));
+  if (which==='calendar') updateCalendar();
+  if (which==='rank') updateRankPanel();
 }
 
-// ─── INIT ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+updateHeader();
 updateWrongPanel();
 updateCalendar();
 </script>
