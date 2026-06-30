@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>かな道場 — 가나 도장</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Inter:wght@300;400;600&display=swap');
+
+  :root {
+    --ink:      #1a1a2e;
+    --paper:    #f5f0e8;
+    --vermil:   #c0392b;
+    --gold:     #d4a017;
+    --muted:    #7a7060;
+    --faint:    #e8e2d6;
+    --white:    #ffffff;
+    --green:    #2e7d5e;
+    --blue:     #1a4b8c;
+    --shadow:   rgba(26,26,46,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ─── Brush-stroke header ─── */
+  header {
+    width: 100%;
+    background: var(--ink);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo {
+    font-family: 'Noto Sans JP', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--paper);
+    letter-spacing: 0.04em;
+  }
+  .logo span { color: var(--vermil); }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .hstat {
+    text-align: center;
+    color: var(--paper);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .hstat strong {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 600;
+    opacity: 1;
+    color: var(--gold);
+  }
+
+  /* ─── Main layout ─── */
+  main {
+    width: 100%;
+    max-width: 560px;
+    padding: 20px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ─── Timer bar ─── */
+  .timer-wrap {
+    position: relative;
+    height: 6px;
+    background: var(--faint);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--vermil);
+    transform-origin: left;
+    transition: width 0.1s linear, background 0.3s;
+    border-radius: 3px;
+  }
+  .timer-bar.warn { background: var(--gold); }
+  .timer-bar.ok   { background: var(--green); }
+
+  /* ─── Question card ─── */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px var(--shadow);
+    padding: 32px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--vermil), var(--gold));
+  }
+
+  .kana-type-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--faint);
+    padding: 3px 10px;
+    border-radius: 99px;
+    align-self: flex-start;
+  }
+  .kana-type-badge.kata { color: var(--blue); background: #e8eef8; }
+  .kana-type-badge.miss { color: var(--vermil); background: #fdecea; }
+
+  .kana-char {
+    font-family: 'Noto Sans JP', serif;
+    font-size: 7rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+    user-select: none;
+    transition: transform 0.15s;
+  }
+  .kana-char.pop { animation: pop 0.25s ease; }
+  @keyframes pop {
+    0%   { transform: scale(0.7); opacity: 0; }
+    60%  { transform: scale(1.1); }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+
+  .combo-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    min-height: 18px;
+  }
+
+  /* ─── Input row ─── */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  input[type=text] {
+    flex: 1;
+    border: 2px solid var(--faint);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type=text]:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(26,26,46,0.1);
+    background: var(--white);
+  }
+  input[type=text].correct { border-color: var(--green); background: #f0faf5; }
+  input[type=text].wrong   { border-color: var(--vermil); background: #fdf0ef; animation: shake 0.3s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+  }
+
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    letter-spacing: 0.03em;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .btn-primary:hover { background: #2d2d48; }
+  .btn-danger {
+    background: var(--vermil);
+    color: white;
+  }
+
+  /* ─── Feedback flash ─── */
+  .feedback {
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-height: 22px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .feedback.ok  { color: var(--green); }
+  .feedback.err { color: var(--vermil); }
+
+  /* ─── Score strip ─── */
+  .score-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .scard {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .scard .val {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .scard .lbl {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .scard.accent .val { color: var(--vermil); }
+  .scard.gold   .val { color: var(--gold); }
+  .scard.green  .val { color: var(--green); }
+
+  /* ─── Tabs ─── */
+  .tabs {
+    display: flex;
+    background: var(--faint);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    color: var(--muted);
+    transition: background 0.18s, color 0.18s;
+    border: none;
+    background: transparent;
+  }
+  .tab.active {
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+
+  /* ─── Panel ─── */
+  .panel {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px var(--shadow);
+    padding: 20px;
+    display: none;
+  }
+  .panel.visible { display: block; }
+  .panel-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ─── Wrong note list ─── */
+  .wrong-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .wrong-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border-radius: 10px;
+    position: relative;
+  }
+  .wi-char {
+    font-family: 'Noto Sans JP', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--ink);
+    width: 36px;
+    text-align: center;
+  }
+  .wi-info { flex: 1; }
+  .wi-rom  { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .wi-type { font-size: 0.68rem; color: var(--muted); }
+  .wi-count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--vermil);
+    background: #fdecea;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .miss-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--vermil);
+    border-radius: 4px 0 0 4px;
+    opacity: 0.6;
+  }
+
+  /* ─── Calendar heatmap ─── */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--faint);
+    position: relative;
+    cursor: default;
+  }
+  .cal-day.has-data { background: #c8e6c9; }
+  .cal-day.today    { outline: 2px solid var(--ink); }
+  .cal-day.has-data.great { background: #2e7d5e; }
+  .cal-day.has-data.good  { background: #66bb6a; }
+  .cal-lbl {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .cal-lbl span {
+    font-size: 0.58rem;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .cal-month {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .today-stat {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .tstat {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    background: var(--paper);
+    border-radius: 10px;
+  }
+  .tstat .v { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+  .tstat .l { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 2px; }
+
+  /* ─── Start / End screens ─── */
+  #start-screen, #end-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+    padding: 30px 0;
+  }
+  .big-kana {
+    font-family: 'Noto Sans JP', serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--ink);
+    font-weight: 300;
+  }
+  .screen-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .screen-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 320px;
+    line-height: 1.6;
+  }
+  .end-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+  }
+  .end-stat {
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .end-stat .v { font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+  .end-stat .l { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-top: 3px; }
+
+  /* ─── Mode toggle ─── */
+  .mode-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mode-btn {
+    padding: 8px 16px;
+    border-radius: 99px;
+    border: 2px solid var(--faint);
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ─── Game hidden states ─── */
+  #game-ui { display: none; }
+  #end-screen { display: none; }
+
+  .streak-flash {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 8px 20px;
+    border-radius: 99px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .streak-flash.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">かな<span>道場</span></div>
+  <div class="header-stats">
+    <div class="hstat"><strong id="h-streak">0</strong>연속</div>
+    <div class="hstat"><strong id="h-total">0</strong>총문제</div>
+    <div class="hstat"><strong id="h-acc">—</strong>정답률</div>
+  </div>
+</header>
+
+<div class="streak-flash" id="streak-flash"></div>
+
+<main>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="big-kana">あ ア</div>
+    <div class="screen-title">かな 道場</div>
+    <div class="screen-sub">히라가나 + 가타카나를 5초 안에 <strong>한글</strong>로 입력하세요.<br>오답은 자동으로 복습 목록에 추가됩니다.</div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="both">ひ + カ 전체</button>
+      <button class="mode-btn" data-mode="hira">ひらがな만</button>
+      <button class="mode-btn" data-mode="kata">カタカナ만</button>
+      <button class="mode-btn" data-mode="miss">📝 오답 복습</button>
+    </div>
+    <button class="btn btn-primary" id="start-btn" onclick="startGame()" style="padding:14px 40px;font-size:1rem;">연습 시작</button>
+  </div>
+
+  <!-- GAME UI -->
+  <div id="game-ui">
+    <div class="timer-wrap"><div class="timer-bar ok" id="timer-bar"></div></div>
+
+    <div class="card">
+      <div class="kana-type-badge" id="kana-badge">히라가나</div>
+      <div class="kana-char" id="kana-display">あ</div>
+      <div class="combo-badge" id="combo-badge"></div>
+      <div class="input-row">
+        <input type="text" id="answer-input" placeholder="한글 입력… (예: 아, 카)" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="btn btn-primary" onclick="checkAnswer()">확인</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="score-strip">
+      <div class="scard green"><div class="val" id="s-correct">0</div><div class="lbl">정답</div></div>
+      <div class="scard accent"><div class="val" id="s-wrong">0</div><div class="lbl">오답</div></div>
+      <div class="scard gold"><div class="val" id="s-combo">0</div><div class="lbl">콤보</div></div>
+      <div class="scard"><div class="val" id="s-acc">—</div><div class="lbl">정답률</div></div>
+    </div>
+
+    <button class="btn btn-danger" onclick="endGame()" style="align-self:flex-end;font-size:0.78rem;padding:8px 16px;">세션 종료</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen">
+    <div class="screen-title" id="end-title">수고했어요!</div>
+    <div class="end-grid" id="end-grid"></div>
+    <div class="mode-row" style="margin-top:4px;">
+      <button class="mode-btn active" data-mode="both">ひ + カ 전체</button>
+      <button class="mode-btn" data-mode="hira">ひらがな만</button>
+      <button class="mode-btn" data-mode="kata">カタカナ만</button>
+      <button class="mode-btn" data-mode="miss">📝 오답 복습</button>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()" style="padding:14px 40px;font-size:1rem;">다시 하기</button>
+    <button class="btn" onclick="showStart()" style="font-size:0.82rem;color:var(--muted);">처음으로</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="bottom-tabs">
+    <button class="tab active" onclick="showPanel('wrong')">📝 오답노트</button>
+    <button class="tab" onclick="showPanel('calendar')">📅 학습 기록</button>
+  </div>
+
+  <!-- WRONG NOTE PANEL -->
+  <div class="panel visible" id="panel-wrong">
+    <div class="panel-title">자주 틀리는 글자</div>
+    <div class="wrong-list" id="wrong-list">
+      <div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px;">아직 오답이 없어요 🎉</div>
+    </div>
+  </div>
+
+  <!-- CALENDAR PANEL -->
+  <div class="panel" id="panel-calendar">
+    <div class="panel-title">이번 달 학습 기록</div>
+    <div class="cal-lbl">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-month" id="cal-month"></div>
+    <div class="today-stat">
+      <div class="tstat"><div class="v" id="td-total">0</div><div class="l">오늘 문제</div></div>
+      <div class="tstat"><div class="v" id="td-correct">0</div><div class="l">오늘 정답</div></div>
+      <div class="tstat"><div class="v" id="td-acc">—</div><div class="l">오늘 정답률</div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────
+// r = 정답 한글(들), alts = 허용 이형태 목록
+const HIRAGANA = [
+  {c:'あ',r:'아',alts:['아']},{c:'い',r:'이',alts:['이']},{c:'う',r:'우',alts:['우']},{c:'え',r:'에',alts:['에']},{c:'お',r:'오',alts:['오']},
+  {c:'か',r:'카',alts:['카']},{c:'き',r:'키',alts:['키']},{c:'く',r:'쿠',alts:['쿠']},{c:'け',r:'케',alts:['케']},{c:'こ',r:'코',alts:['코']},
+  {c:'さ',r:'사',alts:['사']},{c:'し',r:'시',alts:['시']},{c:'す',r:'스',alts:['스']},{c:'せ',r:'세',alts:['세']},{c:'そ',r:'소',alts:['소']},
+  {c:'た',r:'타',alts:['타']},{c:'ち',r:'치',alts:['치']},{c:'つ',r:'츠',alts:['츠']},{c:'て',r:'테',alts:['테']},{c:'と',r:'토',alts:['토']},
+  {c:'な',r:'나',alts:['나']},{c:'に',r:'니',alts:['니']},{c:'ぬ',r:'누',alts:['누']},{c:'ね',r:'네',alts:['네']},{c:'の',r:'노',alts:['노']},
+  {c:'は',r:'하',alts:['하']},{c:'ひ',r:'히',alts:['히']},{c:'ふ',r:'후',alts:['후']},{c:'へ',r:'헤',alts:['헤']},{c:'ほ',r:'호',alts:['호']},
+  {c:'ま',r:'마',alts:['마']},{c:'み',r:'미',alts:['미']},{c:'む',r:'무',alts:['무']},{c:'め',r:'메',alts:['메']},{c:'も',r:'모',alts:['모']},
+  {c:'や',r:'야',alts:['야']},{c:'ゆ',r:'유',alts:['유']},{c:'よ',r:'요',alts:['요']},
+  {c:'ら',r:'라',alts:['라']},{c:'り',r:'리',alts:['리']},{c:'る',r:'루',alts:['루']},{c:'れ',r:'레',alts:['레']},{c:'ろ',r:'로',alts:['로']},
+  {c:'わ',r:'와',alts:['와']},{c:'を',r:'오',alts:['오']},{c:'ん',r:'응',alts:['응','ㄴ']},
+  {c:'が',r:'가',alts:['가']},{c:'ぎ',r:'기',alts:['기']},{c:'ぐ',r:'구',alts:['구']},{c:'げ',r:'게',alts:['게']},{c:'ご',r:'고',alts:['고']},
+  {c:'ざ',r:'자',alts:['자']},{c:'じ',r:'지',alts:['지']},{c:'ず',r:'즈',alts:['즈']},{c:'ぜ',r:'제',alts:['제']},{c:'ぞ',r:'조',alts:['조']},
+  {c:'だ',r:'다',alts:['다']},{c:'ぢ',r:'지',alts:['지']},{c:'づ',r:'즈',alts:['즈']},{c:'で',r:'데',alts:['데']},{c:'ど',r:'도',alts:['도']},
+  {c:'ば',r:'바',alts:['바']},{c:'び',r:'비',alts:['비']},{c:'ぶ',r:'부',alts:['부']},{c:'べ',r:'베',alts:['베']},{c:'ぼ',r:'보',alts:['보']},
+  {c:'ぱ',r:'파',alts:['파']},{c:'ぴ',r:'피',alts:['피']},{c:'ぷ',r:'푸',alts:['푸']},{c:'ぺ',r:'페',alts:['페']},{c:'ぽ',r:'포',alts:['포']},
+];
+const KATAKANA = [
+  {c:'ア',r:'아',alts:['아']},{c:'イ',r:'이',alts:['이']},{c:'ウ',r:'우',alts:['우']},{c:'エ',r:'에',alts:['에']},{c:'オ',r:'오',alts:['오']},
+  {c:'カ',r:'카',alts:['카']},{c:'キ',r:'키',alts:['키']},{c:'ク',r:'쿠',alts:['쿠']},{c:'ケ',r:'케',alts:['케']},{c:'コ',r:'코',alts:['코']},
+  {c:'サ',r:'사',alts:['사']},{c:'シ',r:'시',alts:['시']},{c:'ス',r:'스',alts:['스']},{c:'セ',r:'세',alts:['세']},{c:'ソ',r:'소',alts:['소']},
+  {c:'タ',r:'타',alts:['타']},{c:'チ',r:'치',alts:['치']},{c:'ツ',r:'츠',alts:['츠']},{c:'テ',r:'테',alts:['테']},{c:'ト',r:'토',alts:['토']},
+  {c:'ナ',r:'나',alts:['나']},{c:'ニ',r:'니',alts:['니']},{c:'ヌ',r:'누',alts:['누']},{c:'ネ',r:'네',alts:['네']},{c:'ノ',r:'노',alts:['노']},
+  {c:'ハ',r:'하',alts:['하']},{c:'ヒ',r:'히',alts:['히']},{c:'フ',r:'후',alts:['후']},{c:'ヘ',r:'헤',alts:['헤']},{c:'ホ',r:'호',alts:['호']},
+  {c:'マ',r:'마',alts:['마']},{c:'ミ',r:'미',alts:['미']},{c:'ム',r:'무',alts:['무']},{c:'メ',r:'메',alts:['메']},{c:'モ',r:'모',alts:['모']},
+  {c:'ヤ',r:'야',alts:['야']},{c:'ユ',r:'유',alts:['유']},{c:'ヨ',r:'요',alts:['요']},
+  {c:'ラ',r:'라',alts:['라']},{c:'リ',r:'리',alts:['리']},{c:'ル',r:'루',alts:['루']},{c:'レ',r:'레',alts:['레']},{c:'ロ',r:'로',alts:['로']},
+  {c:'ワ',r:'와',alts:['와']},{c:'ヲ',r:'오',alts:['오']},{c:'ン',r:'응',alts:['응','ㄴ']},
+  {c:'ガ',r:'가',alts:['가']},{c:'ギ',r:'기',alts:['기']},{c:'グ',r:'구',alts:['구']},{c:'ゲ',r:'게',alts:['게']},{c:'ゴ',r:'고',alts:['고']},
+  {c:'ザ',r:'자',alts:['자']},{c:'ジ',r:'지',alts:['지']},{c:'ズ',r:'즈',alts:['즈']},{c:'ゼ',r:'제',alts:['제']},{c:'ゾ',r:'조',alts:['조']},
+  {c:'ダ',r:'다',alts:['다']},{c:'ヂ',r:'지',alts:['지']},{c:'ヅ',r:'즈',alts:['즈']},{c:'デ',r:'데',alts:['데']},{c:'ド',r:'도',alts:['도']},
+  {c:'バ',r:'바',alts:['바']},{c:'ビ',r:'비',alts:['비']},{c:'ブ',r:'부',alts:['부']},{c:'ベ',r:'베',alts:['베']},{c:'ボ',r:'보',alts:['보']},
+  {c:'パ',r:'파',alts:['파']},{c:'ピ',r:'피',alts:['피']},{c:'プ',r:'푸',alts:['푸']},{c:'ペ',r:'페',alts:['페']},{c:'ポ',r:'포',alts:['포']},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────
+let mode = 'both';
+let gameMode = 'both';
+let current = null;
+let correct = 0, wrong = 0, combo = 0, maxCombo = 0;
+let timerInterval = null;
+let timeLeft = 5;
+let gameActive = false;
+let sessionTotal = 0;
+let sessionCorrect = 0;
+
+// Persistent storage
+function getStore() {
+  try { return JSON.parse(localStorage.getItem('kanaDojo') || '{}'); } catch { return {}; }
+}
+function saveStore(d) {
+  try { localStorage.setItem('kanaDojo', JSON.stringify(d)); } catch {}
+}
+
+function getMisses() { return getStore().misses || {}; }
+function addMiss(char) {
+  const d = getStore(); d.misses = d.misses || {};
+  d.misses[char] = (d.misses[char] || 0) + 1;
+  saveStore(d);
+}
+function clearMiss(char) {
+  const d = getStore(); if (!d.misses) return;
+  delete d.misses[char]; saveStore(d);
+}
+
+function getTodayKey() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function recordDay(tot, cor) {
+  const d = getStore(); d.days = d.days || {};
+  const k = getTodayKey();
+  const prev = d.days[k] || {total:0,correct:0};
+  d.days[k] = {total: prev.total+tot, correct: prev.correct+cor};
+  saveStore(d);
+}
+function getDays() { return getStore().days || {}; }
+
+// ─── POOL BUILDER ────────────────────────────────────────────────
+function buildPool() {
+  let pool = [];
+  if (gameMode === 'both') pool = [...HIRAGANA, ...KATAKANA];
+  else if (gameMode === 'hira') pool = [...HIRAGANA];
+  else if (gameMode === 'kata') pool = [...KATAKANA];
+  else if (gameMode === 'miss') {
+    const misses = getMisses();
+    const allChars = [...HIRAGANA, ...KATAKANA];
+    pool = allChars.filter(x => misses[x.c]);
+    if (pool.length === 0) pool = [...HIRAGANA, ...KATAKANA]; // fallback
+  }
+  return pool;
+}
+
+function weightedPick(pool) {
+  const misses = getMisses();
+  // Weight: missed chars get picked more
+  const weights = pool.map(x => 1 + (misses[x.c] || 0) * 2);
+  const total = weights.reduce((a,b) => a+b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+// ─── MODE BUTTONS ────────────────────────────────────────────────
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // sync both sets of mode buttons
+    const m = btn.dataset.mode;
+    document.querySelectorAll(`[data-mode="${m}"]`).forEach(b => b.classList.add('active'));
+    mode = m;
+  });
+});
+
+// ─── GAME FLOW ────────────────────────────────────────────────────
+function startGame() {
+  gameMode = mode;
+  correct = 0; wrong = 0; combo = 0; maxCombo = 0;
+  sessionTotal = 0; sessionCorrect = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('game-ui').style.display = 'flex';
+  document.getElementById('game-ui').style.flexDirection = 'column';
+  document.getElementById('game-ui').style.gap = '16px';
+  updateScoreStrip();
+  updateHeader();
+  gameActive = true;
+  nextQuestion();
+}
+
+function showStart() {
+  document.getElementById('start-screen').style.display = 'flex';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('game-ui').style.display = 'none';
+}
+
+function endGame() {
+  gameActive = false;
+  clearInterval(timerInterval);
+  if (sessionTotal > 0) {
+    recordDay(sessionTotal, sessionCorrect);
+  }
+  document.getElementById('game-ui').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'flex';
+  const acc = sessionTotal ? Math.round(sessionCorrect/sessionTotal*100) : 0;
+  document.getElementById('end-title').textContent =
+    acc >= 80 ? '훌륭해요! 🎉' : acc >= 50 ? '잘했어요! 👍' : '계속 연습해요 💪';
+  document.getElementById('end-grid').innerHTML = `
+    <div class="end-stat"><div class="v">${sessionTotal}</div><div class="l">총 문제</div></div>
+    <div class="end-stat"><div class="v">${sessionCorrect}</div><div class="l">정답</div></div>
+    <div class="end-stat"><div class="v">${acc}%</div><div class="l">정답률</div></div>
+    <div class="end-stat"><div class="v">${maxCombo}</div><div class="l">최대 콤보</div></div>
+  `;
+  updateWrongPanel();
+  updateCalendar();
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+  const pool = buildPool();
+  current = weightedPick(pool);
+  const isHira = HIRAGANA.some(x => x.c === current.c);
+  const badge = document.getElementById('kana-badge');
+  badge.textContent = isHira ? '히라가나' : '가타카나';
+  badge.className = 'kana-type-badge ' + (isHira ? '' : 'kata');
+  const el = document.getElementById('kana-display');
+  el.textContent = current.c;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+  document.getElementById('answer-input').value = '';
+  document.getElementById('answer-input').className = '';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('answer-input').focus();
+  startTimer();
+}
+
+// ─── TIMER ────────────────────────────────────────────────────────
+function startTimer() {
+  timeLeft = 5;
+  updateBar(1);
+  timerInterval = setInterval(() => {
+    timeLeft -= 0.1;
+    const frac = timeLeft / 5;
+    updateBar(frac);
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      onTimeout();
+    }
+  }, 100);
+}
+
+function updateBar(frac) {
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = Math.max(0, frac * 100) + '%';
+  if (frac > 0.5) bar.className = 'timer-bar ok';
+  else if (frac > 0.25) bar.className = 'timer-bar warn';
+  else bar.className = 'timer-bar';
+}
+
+function onTimeout() {
+  if (!gameActive) return;
+  wrong++;
+  sessionTotal++;
+  combo = 0;
+  addMiss(current.c);
+  showFeedback(`시간 초과! 정답: ${current.r}`, 'err');
+  updateScoreStrip();
+  updateHeader();
+  updateWrongPanel();
+  document.getElementById('answer-input').classList.add('wrong');
+  setTimeout(() => { if (gameActive) nextQuestion(); }, 1200);
+}
+
+// ─── ANSWER CHECK ────────────────────────────────────────────────
+function checkAnswer() {
+  if (!gameActive || !current) return;
+  clearInterval(timerInterval);
+  const inp = document.getElementById('answer-input');
+  const val = inp.value.trim();
+  if (!val) { startTimer(); return; }
+
+  sessionTotal++;
+  const ok = current.alts.includes(val);
+
+  if (ok) {
+    correct++;
+    sessionCorrect++;
+    combo++;
+    maxCombo = Math.max(maxCombo, combo);
+    clearMiss(current.c);
+    inp.classList.add('correct');
+    showFeedback(`정답! ${current.c} = ${current.r}`, 'ok');
+    showCombo();
+    if (combo > 0 && combo % 5 === 0) flashStreak(`🔥 ${combo} 콤보!`);
+  } else {
+    wrong++;
+    combo = 0;
+    addMiss(current.c);
+    inp.classList.add('wrong');
+    showFeedback(`오답. 정답: ${current.r}`, 'err');
+    updateWrongPanel();
+  }
+  updateScoreStrip();
+  updateHeader();
+  document.getElementById('combo-badge').textContent = combo >= 2 ? `🔥 ${combo} 콤보` : '';
+  setTimeout(() => { if (gameActive) nextQuestion(); }, 900);
+}
+
+// 한글 독음 → 로마자 참고 표기 (오답노트 보조용)
+function romFromKo(h) {
+  const m = {아:'a',이:'i',우:'u',에:'e',오:'o',카:'ka',키:'ki',쿠:'ku',케:'ke',코:'ko',사:'sa',시:'shi',스:'su',세:'se',소:'so',타:'ta',치:'chi',츠:'tsu',테:'te',토:'to',나:'na',니:'ni',누:'nu',네:'ne',노:'no',하:'ha',히:'hi',후:'fu',헤:'he',호:'ho',마:'ma',미:'mi',무:'mu',메:'me',모:'mo',야:'ya',유:'yu',요:'yo',라:'ra',리:'ri',루:'ru',레:'re',로:'ro',와:'wa',응:'n',가:'ga',기:'gi',구:'gu',게:'ge',고:'go',자:'za',지:'ji',즈:'zu',제:'ze',조:'zo',다:'da',바:'ba',비:'bi',부:'bu',베:'be',보:'bo',파:'pa',피:'pi',푸:'pu',페:'pe',포:'po'};
+  return m[h] || '';
+}
+
+document.getElementById('answer-input').addEventListener('keydown', e => {
+  // composing 중(IME 조합 중)에는 Enter 무시 — 한글 입력 오발동 방지
+  if (e.key === 'Enter' && !e.isComposing) checkAnswer();
+});
+
+// ─── UI HELPERS ────────────────────────────────────────────────────
+function showFeedback(msg, cls) {
+  const el = document.getElementById('feedback');
+  el.textContent = msg; el.className = 'feedback ' + cls;
+}
+function showCombo() {
+  const b = document.getElementById('combo-badge');
+  b.textContent = combo >= 2 ? `🔥 ${combo} 콤보` : '';
+}
+function flashStreak(msg) {
+  const el = document.getElementById('streak-flash');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+function updateScoreStrip() {
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('s-combo').textContent = maxCombo;
+  const total = correct + wrong;
+  document.getElementById('s-acc').textContent = total ? Math.round(correct/total*100)+'%' : '—';
+}
+function updateHeader() {
+  const total = correct + wrong;
+  document.getElementById('h-streak').textContent = combo;
+  document.getElementById('h-total').textContent = total;
+  document.getElementById('h-acc').textContent = total ? Math.round(correct/total*100)+'%' : '—';
+}
+
+// ─── WRONG PANEL ────────────────────────────────────────────────────
+function updateWrongPanel() {
+  const misses = getMisses();
+  const entries = Object.entries(misses).sort((a,b) => b[1]-a[1]);
+  const container = document.getElementById('wrong-list');
+  if (entries.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px;">아직 오답이 없어요 🎉</div>';
+    return;
+  }
+  const allChars = [...HIRAGANA, ...KATAKANA];
+  container.innerHTML = entries.map(([ch, cnt]) => {
+    const info = allChars.find(x => x.c === ch);
+    const isH = HIRAGANA.some(x => x.c === ch);
+    return `<div class="wrong-item">
+      <div class="miss-bar"></div>
+      <div class="wi-char">${ch}</div>
+      <div class="wi-info">
+        <div class="wi-rom">${info ? info.r : '?'} <span style="font-size:0.7rem;color:var(--muted);font-weight:400;">(${info ? romFromKo(info.r) : ''})</span></div>
+        <div class="wi-type">${isH ? '히라가나' : '가타카나'}</div>
+      </div>
+      <div class="wi-count">×${cnt}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── CALENDAR ────────────────────────────────────────────────────────
+function updateCalendar() {
+  const days = getDays();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const todayKey = getTodayKey();
+  const first = new Date(year, month, 1);
+  const last  = new Date(year, month+1, 0);
+  const grid  = document.getElementById('cal-grid');
+
+  let html = '';
+  // leading blanks
+  for (let i = 0; i < first.getDay(); i++) html += '<div class="cal-day"></div>';
+  for (let d = 1; d <= last.getDate(); d++) {
+    const k = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = k === todayKey;
+    const data = days[k];
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    if (data) {
+      const acc = data.correct / data.total;
+      cls += acc >= 0.8 ? ' has-data great' : acc >= 0.5 ? ' has-data good' : ' has-data';
+    }
+    html += `<div class="${cls}" title="${data ? data.total+'문제 '+data.correct+'정답' : ''}"></div>`;
+  }
+  grid.innerHTML = html;
+
+  const mNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('cal-month').textContent = `${year}년 ${mNames[month]}`;
+
+  // today stats
+  const td = days[todayKey];
+  document.getElementById('td-total').textContent = td ? td.total : 0;
+  document.getElementById('td-correct').textContent = td ? td.correct : 0;
+  document.getElementById('td-acc').textContent = td ? Math.round(td.correct/td.total*100)+'%' : '—';
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────
+function showPanel(which) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0 && which==='wrong') || (i===1 && which==='calendar'));
+  });
+  document.getElementById('panel-wrong').classList.toggle('visible', which==='wrong');
+  document.getElementById('panel-calendar').classList.toggle('visible', which==='calendar');
+  if (which === 'calendar') updateCalendar();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+updateWrongPanel();
+updateCalendar();
+</script>
+</body>
+</html>
