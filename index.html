@@ -238,6 +238,7 @@ input[type=text].wrong{border-color:var(--red);background:#fdf0ef;animation:shak
     <div class="chip-row" id="stype-chips">
       <div class="chip active" data-stype="count">문제 수</div>
       <div class="chip" data-stype="time">제한 시간</div>
+      <div class="chip" data-stype="full">전체 복습</div>
       <div class="chip" data-stype="endless">무한</div>
     </div>
   </div>
@@ -460,7 +461,7 @@ function calcScore(correct, maxCombo, acc, timerMax) {
 //  GAME STATE
 // ══════════════════════════════════════════════════════
 let mode      = 'both';   // char mode
-let stype     = 'count';  // count | time | endless
+let stype     = 'count';  // count | time | full | endless
 let sval      = 20;       // question count OR seconds
 let timerMax  = 5;        // per-question seconds (0 = none)
 
@@ -472,6 +473,8 @@ let timeLeft, sessionTimeLeft;
 let gameActive = false;
 let current = null;
 let lives, maxLives = 3;
+let sessionQueue = [];     // shuffled "bag" of upcoming questions — guarantees full coverage before repeats
+let lapSize = 0, lapIndex = 0, lapCount = 1; // used by 전체복습(full) mode to show progress through the current pass
 
 // ══════════════════════════════════════════════════════
 //  PICKER INTERACTIONS
@@ -493,7 +496,7 @@ bindChips('stype-chips', d => {
   const wrap = document.getElementById('sval-wrap');
   const label = document.getElementById('sval-label');
   const chips = document.getElementById('sval-chips');
-  if (stype === 'endless') {
+  if (stype === 'endless' || stype === 'full') {
     wrap.style.display = 'none';
   } else {
     wrap.style.display = '';
@@ -520,7 +523,9 @@ bindChips('stype-chips', d => {
 bindChips('sval-chips', d => { sval = +d.val; });
 
 // ══════════════════════════════════════════════════════
-//  POOL & WEIGHT
+//  POOL & QUEUE (shuffled "bag" — guarantees every character
+//  in the pool is seen once before any character repeats,
+//  so a few misses can no longer crowd out the rest of the set)
 // ══════════════════════════════════════════════════════
 function buildPool() {
   if (mode === 'hira') return [...HIRAGANA];
@@ -533,13 +538,37 @@ function buildPool() {
   }
   return [...HIRAGANA, ...KATAKANA];
 }
-function weightedPick(pool) {
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+// Build one shuffled "bag": every char in the pool appears once,
+// plus a small, capped number of extra copies for chars that have
+// been missed before (so they show up more often, but never so often
+// that other characters stop appearing).
+function refillQueue() {
+  const pool = buildPool();
   const m = getMisses();
-  const w = pool.map(x => 1 + (m[x.c]||0)*2);
-  const total = w.reduce((a,b) => a+b, 0);
-  let r = Math.random()*total;
-  for (let i=0; i<pool.length; i++) { r -= w[i]; if (r<=0) return pool[i]; }
-  return pool[pool.length-1];
+  const bag = [];
+  pool.forEach(x => {
+    bag.push(x);
+    // 전체복습(full) mode: no extra copies — one clean pass through the whole set, no repeats at all
+    if (gameType !== 'full') {
+      const extra = Math.min(m[x.c] || 0, 2); // capped extra weight, was unbounded before
+      for (let i=0;i<extra;i++) bag.push(x);
+    }
+  });
+  sessionQueue = shuffle(bag);
+  lapSize = sessionQueue.length;
+  lapIndex = 0;
+}
+function drawNext() {
+  if (sessionQueue.length === 0) {
+    if (gameType === 'full' && lapSize > 0) lapCount++; // starting a fresh lap through the full set
+    refillQueue();
+  }
+  lapIndex++;
+  return sessionQueue.pop();
 }
 
 // ══════════════════════════════════════════════════════
@@ -547,12 +576,13 @@ function weightedPick(pool) {
 // ══════════════════════════════════════════════════════
 function renderHearts() {
   const w = document.getElementById('hearts-wrap');
-  if (stype === 'endless') { w.innerHTML=''; return; }
+  if (stype === 'endless' || stype === 'full') { w.innerHTML=''; return; }
   w.innerHTML = Array.from({length:maxLives}, (_,i) =>
     `<span class="heart${i >= lives ? ' lost' : ''}">❤️</span>`
   ).join('');
 }
 function loseHeart() {
+  if (gameType === 'endless' || gameType === 'full') return false; // 전체복습: 목숨 제한 없이 무한 연습
   lives--;
   renderHearts();
   if (lives <= 0) {
@@ -566,10 +596,13 @@ function loseHeart() {
 //  GAME FLOW
 // ══════════════════════════════════════════════════════
 function startGame() {
-  gameMode = mode; gameType = stype; gameTarget = sval;
+  gameMode = mode; gameType = stype;
+  gameTarget = (stype === 'full') ? buildPool().length : sval;
   correct=0; wrong=0; combo=0; maxCombo=0;
   sessionTotal=0; sessionCorrect=0;
   lives = maxLives;
+  lapCount = 1;
+  refillQueue();
 
   document.getElementById('start-screen').classList.remove('active');
   document.getElementById('end-screen').classList.remove('active');
@@ -653,11 +686,10 @@ function nextQuestion() {
   clearInterval(timerInterval);
   if (!gameActive) return;
 
-  // count mode: check done
+  // count mode: check done. full/endless run until the user taps 세션 종료.
   if (gameType === 'count' && sessionTotal >= gameTarget) { endGame(false); return; }
 
-  const pool = buildPool();
-  current = weightedPick(pool);
+  current = drawNext();
   const isHira = HIRAGANA.some(x => x.c === current.c);
   const badge = document.getElementById('kana-badge');
   badge.textContent = isHira ? '히라가나' : '가타카나';
@@ -720,6 +752,11 @@ function updateSessionProgress() {
     const pct = Math.min(100, sessionTotal/gameTarget*100);
     bar.style.width = pct + '%';
     lbl.textContent = `${sessionTotal} / ${gameTarget}`;
+  } else if (gameType === 'full') {
+    wrap.style.display='flex';
+    const pct = lapSize ? Math.min(100, lapIndex/lapSize*100) : 0;
+    bar.style.width = pct + '%';
+    lbl.textContent = lapCount > 1 ? `${lapIndex} / ${lapSize} · ${lapCount}바퀴째` : `${lapIndex} / ${lapSize}`;
   } else if (gameType === 'time') {
     wrap.style.display='flex';
     const pct = Math.min(100, (1 - sessionTimeLeft/gameTarget)*100);
@@ -909,7 +946,7 @@ function updateRankPanel() {
   con.innerHTML = rankings.map((r,i)=>`
     <div class="lb-row">
       <div class="lb-rank ${medals[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
-      <div class="lb-name">${r.mode} · ${r.stype==='count'?r.total+'문':r.stype==='time'?'타임':'무한'} · ${r.diff||'∞'}s</div>
+      <div class="lb-name">${r.mode} · ${r.stype==='count'?r.total+'문':r.stype==='full'?'전체':r.stype==='time'?'타임':'무한'} · ${r.diff||'∞'}s</div>
       <div style="text-align:right">
         <div class="lb-score">${r.score.toLocaleString()}점</div>
         <div class="lb-acc">${r.acc}% · ${r.date}</div>
